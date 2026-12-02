@@ -40,7 +40,16 @@
  <div class="section-head"><h2>技を選択</h2><span class="muted">＋で追加</span></div><input class="field" id="builderSearch" type="search" placeholder="技名・コマンドで検索" autocomplete="off" aria-label="コンボ作成用の技検索"><div class="chips" id="builderFilters" aria-label="コンボ作成用の技カテゴリ"></div><div class="notice">ここに並ぶ技・システムは、コンボルートを自由に記録するための選択肢です。追加時の接続可否やコンボ成立判定は行いません。通常版とEX版、弱版と強版、MAX発動とクイックMAX発動は別々に選べます。</div><div class="card" id="builderMoves"></div>
 </section>
 <section class="page" id="saved"><div class="section-head"><h2>保存したコンボ</h2><span class="count" id="savedCount">0件</span></div>
- <div class="card"><div class="section-head" style="margin-top:0"><h3 style="font-size:13px;margin:0">データのバックアップ</h3><span class="badge">大切なデータを保護</span></div><p class="muted" style="line-height:1.6">保存コンボ・メモ・追加した技をJSONファイルに書き出せます。Safariからホーム画面アプリへ移す場合や、機種変更前にバックアップしてください。</p><div class="row"><button class="btn primary grow" id="exportBackup" type="button">バックアップを書き出す</button><button class="btn grow" id="importBackup" type="button">バックアップを読み込む</button></div><input id="backupFile" type="file" accept="application/json,.json" hidden><small class="muted" style="display:block;margin-top:8px">読み込みは既存データを消さず、コンボ・追加技を統合します。</small></div>
+ <div class="card"><div class="section-head" style="margin-top:0"><h3 style="font-size:13px;margin:0">データのバックアップ</h3><span class="badge">大切なデータを保護</span></div><p class="muted" style="line-height:1.6">保存コンボ・メモ・追加した技をJSONファイルに書き出せます。Safariからホーム画面アプリへ移す場合や、機種変更前にバックアップしてください。</p><div class="row"><button class="btn primary grow" id="exportBackup" type="button">バックアップを書き出す</button><button class="btn grow" id="importBackup" type="button">バックアップを読み込む</button></div>
+ <div id="backupExportOptions" class="card" hidden style="margin-top:12px;background:var(--panel2)">
+  <strong style="font-size:13px">書き出し方法を選択</strong>
+  <label class="label" for="backupScope" style="display:block;margin-top:10px">バックアップ範囲</label>
+  <select class="field" id="backupScope" style="margin-top:6px"><option value="all">従来どおり（全ゲーム・全キャラクター）</option><option value="game">ゲームタイトル毎</option><option value="character">キャラクター毎</option></select>
+  <div id="backupGameWrap" hidden style="margin-top:10px"><label class="label" for="backupGame">ゲームタイトル</label><select class="field" id="backupGame" style="margin-top:6px"></select></div>
+  <div id="backupCharacterWrap" hidden style="margin-top:10px"><label class="label" for="backupCharacter">キャラクター</label><select class="field" id="backupCharacter" style="margin-top:6px"></select></div>
+  <div class="row" style="margin-top:12px"><button class="btn primary grow" id="confirmExportBackup" type="button">この内容で書き出す</button><button class="btn grow" id="cancelExportBackup" type="button">キャンセル</button></div>
+ </div>
+ <input id="backupFile" type="file" accept="application/json,.json" hidden><small class="muted" style="display:block;margin-top:8px">読み込みは既存データを消さず、コンボ・追加技を統合します。</small></div>
  <div id="savedList"></div></section>
 </main><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -4521,11 +4530,39 @@ $('saveCombo').addEventListener('click',()=>{
  else{combo={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2)),name,position:$('position').value,meter:$('meter').value,usage:$('comboUsage').value,steps,text,note:'',created:new Date().toLocaleDateString('ja-JP')};activeData.combos.unshift(combo);editingComboId=combo.id}
  if(persist()){showToast(combo.updated?'保存コンボを更新しました':'コンボを保存しました');showPage('saved')}
 });
+function populateBackupGames(){
+ const select=$('backupGame');select.innerHTML=Object.entries(GAME_LABELS).map(([id,label])=>`<option value="${escapeHTML(id)}">${escapeHTML(label)}</option>`).join('');
+ populateBackupCharacters();
+}
+function populateBackupCharacters(){
+ const game=$('backupGame').value;const select=$('backupCharacter');
+ const chars=(CHARACTER_CATALOG[game]||[]).filter(item=>item&&item.id);
+ select.innerHTML=chars.map(item=>`<option value="${escapeHTML(item.id)}">${escapeHTML(item.name)}</option>`).join('');
+}
+function updateBackupExportOptions(){
+ const scope=$('backupScope').value;
+ $('backupGameWrap').hidden=scope==='all';
+ $('backupCharacterWrap').hidden=scope!=='character';
+}
+function openBackupExportOptions(){
+ populateBackupGames();$('backupScope').value='all';updateBackupExportOptions();$('backupExportOptions').hidden=false;
+ $('backupExportOptions').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 function exportBackup(){
  try{
   persist();
-  const payload={app:'ANGEL LAB',formatVersion:3,storageKey:STORAGE_KEY,exportedAt:new Date().toISOString(),data};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`ANGEL_LAB_backup_${new Date().toISOString().slice(0,10)}.json`;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);showToast('バックアップを書き出しました。ファイルアプリへの保存を確認してください');
+  const scope=$('backupScope').value;let exportData=data;let suffix='all';let scopeInfo={type:'all'};
+  if(scope==='game'){
+   const game=$('backupGame').value;const profiles={};
+   Object.entries(data.profiles||{}).forEach(([profileId,profile])=>{if(profileGame(profileId)===game)profiles[profileId]=profile;});
+   exportData={profiles};suffix=game;scopeInfo={type:'game',game,gameLabel:GAME_LABELS[game]||game};
+  }else if(scope==='character'){
+   const profileId=$('backupCharacter').value;const profile=data.profiles&&data.profiles[profileId];
+   if(!profile||!characterForProfile(profileId)){showToast('キャラクターを選択してください');return;}
+   exportData={profiles:{[profileId]:profile}};const character=characterForProfile(profileId);suffix=profileId;scopeInfo={type:'character',game:profileGame(profileId),profileId,characterName:character.name};
+  }
+  const payload={app:'ANGEL LAB',formatVersion:3,storageKey:STORAGE_KEY,exportedAt:new Date().toISOString(),backupScope:scopeInfo,data:exportData};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`ANGEL_LAB_backup_${suffix}_${new Date().toISOString().slice(0,10)}.json`;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$('backupExportOptions').hidden=true;showToast('バックアップを書き出しました。ファイルアプリへの保存を確認してください');
  }catch(_){showToast('バックアップを書き出せませんでした')}
 }
 function importBackupFile(file){
@@ -4556,7 +4593,7 @@ function importBackupFile(file){
  }catch(_){showToast('バックアップを読み込めません。ファイル形式・保存容量を確認してください')}};
  reader.readAsText(file);
 }
-$('exportBackup').addEventListener('click',exportBackup);$('importBackup').addEventListener('click',()=>$('backupFile').click());$('backupFile').addEventListener('change',event=>{importBackupFile(event.target.files&&event.target.files[0]);event.target.value=''});
+$('exportBackup').addEventListener('click',openBackupExportOptions);$('backupScope').addEventListener('change',updateBackupExportOptions);$('backupGame').addEventListener('change',populateBackupCharacters);$('confirmExportBackup').addEventListener('click',exportBackup);$('cancelExportBackup').addEventListener('click',()=>$('backupExportOptions').hidden=true);$('importBackup').addEventListener('click',()=>$('backupFile').click());$('backupFile').addEventListener('change',event=>{importBackupFile(event.target.files&&event.target.files[0]);event.target.value=''});
 function renderSaved(){
  $('savedCount').textContent=`${activeData.combos.length}件`;
  $('savedList').innerHTML=activeData.combos.length?activeData.combos.map(combo=>{
