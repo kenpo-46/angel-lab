@@ -35,7 +35,7 @@
 </section>
 <section class="page" id="builder">
  <div class="section-head"><h2>コンボビルダー</h2><span class="badge">タップで追加</span></div>
- <div class="card"><label class="label" for="comboName">コンボ名</label><input class="field" id="comboName" value="新しいアンヘルコンボ" style="margin:6px 0 12px"><div style="margin:0 0 10px"><label class="label" for="comboUsage">用途</label><select class="field" id="comboUsage"><option>連続技</option><option>セットアップ</option></select></div><div class="two"><div><label class="label" for="position">位置</label><select class="field" id="position"><option>中央</option><option>画面端</option></select></div><div><label class="label" for="meter">ゲージ</label><select class="field" id="meter"><option>ノーゲージ</option><option>1ゲージ</option><option>2ゲージ</option><option>MAX発動</option><option>CLIMAX</option></select></div></div></div>
+ <div class="card"><label class="label" for="comboName">コンボ名</label><input class="field" id="comboName" value="新しいアンヘルコンボ" style="margin:6px 0 12px"><div style="margin:0 0 10px"><label class="label" for="comboUsage">用途</label><select class="field" id="comboUsage"><option>連続技</option><option>セットアップ</option></select></div><div style="margin:0 0 10px"><label class="label" for="comboStarter">始動</label><select class="field" id="comboStarter"><option>通常</option></select></div><div class="two"><div><label class="label" for="position">位置</label><select class="field" id="position"><option>中央</option><option>画面端</option></select></div><div><label class="label" for="meter">ゲージ</label><select class="field" id="meter"><option>ノーゲージ</option><option>1ゲージ</option><option>2ゲージ</option><option>MAX発動</option><option>CLIMAX</option></select></div></div></div>
  <div class="card"><div class="section-head" style="margin-top:0"><h2>現在のルート <span class="count" id="routeCount">0パーツ</span></h2><button class="btn small ghost" id="clearRoute" type="button">全消去</button></div><div class="route" id="route"><div class="route-empty">下の技表から「＋」を押して追加</div></div><div class="output"><div class="label">COMMAND ROUTE</div><strong id="routeText">—</strong></div><div class="row" style="margin-top:10px"><button class="btn primary grow" id="saveCombo" type="button">このコンボを保存</button><button class="btn grow" id="copyRoute" type="button">コピー</button></div></div>
  <div class="section-head"><h2>技を選択</h2><span class="muted">＋で追加</span></div><input class="field" id="builderSearch" type="search" placeholder="技名・コマンドで検索" autocomplete="off" aria-label="コンボ作成用の技検索"><div class="chips" id="builderFilters" aria-label="コンボ作成用の技カテゴリ"></div><div class="notice">ここに並ぶ技・システムは、コンボルートを自由に記録するための選択肢です。追加時の接続可否やコンボ成立判定は行いません。通常版とEX版、弱版と強版、MAX発動とクイックMAX発動は別々に選べます。</div><div class="card" id="builderMoves"></div>
 </section>
@@ -44,7 +44,7 @@
  <div id="backupExportOptions" class="card" hidden style="margin-top:12px;background:var(--panel2)">
   <strong style="font-size:13px">書き出し方法を選択</strong>
   <label class="label" for="backupScope" style="display:block;margin-top:10px">バックアップ範囲</label>
-  <select class="field" id="backupScope" style="margin-top:6px"><option value="all">従来どおり（全ゲーム・全キャラクター）</option><option value="game">ゲームタイトル毎</option><option value="character">キャラクター毎</option></select>
+  <select class="field" id="backupScope" style="margin-top:6px"><option value="all">全ゲーム・全キャラクター</option><option value="game">ゲームタイトル毎</option><option value="character">キャラクター毎</option></select>
   <div id="backupGameWrap" hidden style="margin-top:10px"><label class="label" for="backupGame">ゲームタイトル</label><select class="field" id="backupGame" style="margin-top:6px"></select></div>
   <div id="backupCharacterWrap" hidden style="margin-top:10px"><label class="label" for="backupCharacter">キャラクター</label><select class="field" id="backupCharacter" style="margin-top:6px"></select></div>
   <div class="row" style="margin-top:12px"><button class="btn primary grow" id="confirmExportBackup" type="button">この内容で書き出す</button><button class="btn grow" id="cancelExportBackup" type="button">キャンセル</button></div>
@@ -4443,6 +4443,23 @@ function renderCharacterOptions(){
  const characters=CHARACTER_CATALOG[game]||[];
  $('characterSelect').innerHTML=characters.map(item=>`<option value="${escapeHTML(item.id)}">${escapeHTML(item.name)}${item.upcoming?'（配信予定）':item.ready?'':'（技データ準備中）'}</option>`).join('');
 }
+function starterOptionsForGame(game){
+ const options={
+  sf6:['通常','カウンター','パニッシュカウンター'],
+  cotw:['通常','カウンター','ワイルドパニッシュ'],
+  kof15:['通常','カウンター'],
+  bbcf:['通常','カウンター','フェイタルカウンター'],
+  samurai:['通常','カウンター']
+ };
+ return options[game]||['通常','カウンター'];
+}
+function renderStarterOptions(selected='通常'){
+ const game=profileGame(activeProfileId);
+ const select=$('comboStarter');
+ const options=starterOptionsForGame(game);
+ select.innerHTML=options.map(value=>`<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join('');
+ select.value=options.includes(selected)?selected:'通常';
+}
 function renderProfile(){
  const character=characterForProfile(activeProfileId);
  const game=profileGame(activeProfileId);
@@ -4457,6 +4474,7 @@ function renderProfile(){
  document.querySelector('#commands .notice').innerHTML=!ready?'このキャラクターの技データは準備中です。技表が登録されるまで、コンボ作成は利用できません。既存のアンヘル・リックのデータはそのまま保存されています。':isSF6?'クラシック操作・テンキー表記。LP/MP/HP=弱/中/強パンチ、LK/MK/HK=弱/中/強キック。OD必殺技は独立カテゴリー。毒状態・毒破裂や派生条件は各技の備考を確認してください。<br>参照：<a href="https://gamerch.com/streetfighter6/794814" target="_blank" rel="noopener" style="color:var(--cyan)">A.K.I. コマンド一覧</a> ／ <a href="https://sf6-frame.app/character/aki" target="_blank" rel="noopener" style="color:var(--cyan)">SF6 Frame Data</a>':isBBCF?'テクニカルタイプ・テンキー表記。A/B/C/Dボタンで操作。ナインは通常のドライブを持たず、Dボタンで魔法を使用します。ディストーションドライブ、アストラルヒート、オーバードライブは別カテゴリーです。<br>参照：<a href="https://www.blazblue.jp/cf/manual-ps4/character/nine.html" target="_blank" rel="noopener" style="color:var(--cyan)">ARC SYSTEM WORKS公式コマンドリスト</a>':isSamurai?'L/M/H=弱/中/強斬り、蹴=蹴りボタン（いずれも同時押し含む）。コマンドは相手が右側の場合。怒り状態・当て身成功後などの条件は各技の備考を確認してください。<br>参照：<a href="https://www.snk-corp.co.jp/official/samuraispirits/img/command/30.pdf" target="_blank" rel="noopener" style="color:var(--cyan)">SNK公式 梅喧コマンドリスト</a>':isCotW?'LP=弱パンチ、LK=弱キック、HP=強パンチ、HK=強キック、REV=REVガードボタン。方向はテンキー表記（相手が右側）。共通システム欄のステップ、フェイント・ブレーキング・避け攻撃もコンボに追加可能。REVアーツは対応する必殺技のボタン同時押し版、REVブロウはS.P.G.中のみ使用可能。<br>参照：<a href="https://www.snk-corp.co.jp/webmanual/fatalfury-cotw/battle/?lang=ja-JP" target="_blank" rel="noopener" style="color:var(--cyan)">SNK公式 Webマニュアル</a> ／ <a href="https://www.snk-corp.co.jp/official/fatalfury-cotw/guide/img/command_sp_arcade_jp.pdf" target="_blank" rel="noopener" style="color:var(--cyan)">SNK公式コマンドリスト</a>':'A=弱P、B=弱K、C=強P、D=強K。B+C=弱K＋強P（MAX発動）、CD=強P＋強K（ストライク系）。コマンドはキャラクターが右向きの場合（左向き時は左右反転）。EX版・MAX版は対応ボタン2つ同時押し。始動技中／サークル技中などの条件も表示しています。<br><a href="https://w.atwiki.jp/kof15/pages/66.html" target="_blank" rel="noopener" style="color:var(--cyan)">参照：KOF15 @ ウィキ「アンヘル」</a> ／ <a href="https://www.snk-corp.co.jp/webmanual/kofxv/jp/howtoplay2.php" target="_blank" rel="noopener" style="color:var(--cyan)">SNK公式 Webマニュアル</a>';
  $('comboName').value=isRick?'新しいリックコンボ':`新しい${character?character.name:'キャラクター'}コンボ`;
  $('comboUsage').value='連続技';
+ renderStarterOptions('通常');
  $('meter').innerHTML=isCotW?'<option>ノーゲージ</option><option>1ゲージ（超必殺技）</option><option>2ゲージ（潜在超必殺技）</option><option>2ゲージ＋S.P.G.（ヒドゥンギア）</option><option>REVゲージ消費</option>':isBBCF?'<option>ノーゲージ</option><option>ヒートゲージ消費（ディストーションドライブ）</option><option>アストラルヒート</option><option>オーバードライブ</option>':isSamurai?'<option>通常</option><option>怒り状態</option><option>怒りゲージ最大（武器飛ばし）</option><option>怒り爆発・一閃</option>':isSF6?'<option>ノーゲージ</option><option>1ゲージ（SA1）</option><option>2ゲージ（SA2）</option><option>3ゲージ（SA3）</option><option>3ゲージ（CA）</option><option>ODゲージ消費</option>':'<option>ノーゲージ</option><option>1ゲージ</option><option>2ゲージ</option><option>MAX発動</option><option>CLIMAX</option>';
  $('meter').value=isSamurai?'通常':'ノーゲージ';
  $('builderSearch').value='';$('search').value='';activeFilter='すべて';builderFilter='すべて';route=[];editingComboId=null;
@@ -4526,8 +4544,8 @@ $('saveCombo').addEventListener('click',()=>{
  if(!route.length){showToast('先に技表から技を追加してください');return}
  const steps=route.map(move=>({...move,techniques:Array.isArray(move.techniques)?[...move.techniques]:[]}));const text=recipeText(steps);const name=$('comboName').value.trim()||'無題のコンボ';
  let combo=editingComboId?activeData.combos.find(item=>String(item.id)===String(editingComboId)):null;
- if(combo){combo.name=name;combo.position=$('position').value;combo.meter=$('meter').value;combo.usage=$('comboUsage').value;combo.steps=steps;combo.text=text;combo.updated=new Date().toLocaleDateString('ja-JP');if(typeof combo.note!=='string')combo.note='';}
- else{combo={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2)),name,position:$('position').value,meter:$('meter').value,usage:$('comboUsage').value,steps,text,note:'',created:new Date().toLocaleDateString('ja-JP')};activeData.combos.unshift(combo);editingComboId=combo.id}
+ if(combo){combo.name=name;combo.position=$('position').value;combo.meter=$('meter').value;combo.usage=$('comboUsage').value;combo.starter=$('comboStarter').value;combo.steps=steps;combo.text=text;combo.updated=new Date().toLocaleDateString('ja-JP');if(typeof combo.note!=='string')combo.note='';}
+ else{combo={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(16).slice(2)),name,position:$('position').value,meter:$('meter').value,usage:$('comboUsage').value,starter:$('comboStarter').value,steps,text,note:'',created:new Date().toLocaleDateString('ja-JP')};activeData.combos.unshift(combo);editingComboId=combo.id}
  if(persist()){showToast(combo.updated?'保存コンボを更新しました':'コンボを保存しました');showPage('saved')}
 });
 function populateBackupGames(){
@@ -4598,10 +4616,10 @@ function renderSaved(){
  $('savedCount').textContent=`${activeData.combos.length}件`;
  $('savedList').innerHTML=activeData.combos.length?activeData.combos.map(combo=>{
   const text=Array.isArray(combo.steps)?recipeText(combo.steps):recipeCommand(combo.text||'');
-  return `<article class="saved"><strong>${escapeHTML(combo.name)}</strong><div class="muted">${escapeHTML(combo.usage||'連続技')} · ${escapeHTML(combo.position||'中央')} · ${escapeHTML(combo.meter||'未設定')} · ${escapeHTML(combo.created||'')}</div><code>${escapeHTML(text)}</code><label class="saved-note-label" for="note-${escapeHTML(combo.id)}">概要・備考（メモ）</label><textarea class="field saved-note" id="note-${escapeHTML(combo.id)}" data-note="${escapeHTML(combo.id)}" rows="3" placeholder="始動の狙い、使用場面、注意点などを自由にメモ">${escapeHTML(combo.note||'')}</textarea><small class="saved-note-status" data-note-status="${escapeHTML(combo.id)}">このコンボ専用のメモ · 入力すると自動保存</small><div class="saved-actions" style="margin-top:9px"><button class="btn small" type="button" data-load="${escapeHTML(combo.id)}">編集に読み込む</button><button class="btn small" type="button" data-copy="${escapeHTML(combo.id)}">コピー</button><button class="btn small ghost" type="button" data-remove="${escapeHTML(combo.id)}">削除</button></div></article>`
+  return `<article class="saved"><strong>${escapeHTML(combo.name)}</strong><div class="muted">${escapeHTML(combo.usage||'連続技')} · 始動：${escapeHTML(combo.starter||'通常')} · ${escapeHTML(combo.position||'中央')} · ${escapeHTML(combo.meter||'未設定')} · ${escapeHTML(combo.created||'')}</div><code>${escapeHTML(text)}</code><label class="saved-note-label" for="note-${escapeHTML(combo.id)}">概要・備考（メモ）</label><textarea class="field saved-note" id="note-${escapeHTML(combo.id)}" data-note="${escapeHTML(combo.id)}" rows="3" placeholder="始動の狙い、使用場面、注意点などを自由にメモ">${escapeHTML(combo.note||'')}</textarea><small class="saved-note-status" data-note-status="${escapeHTML(combo.id)}">このコンボ専用のメモ · 入力すると自動保存</small><div class="saved-actions" style="margin-top:9px"><button class="btn small" type="button" data-load="${escapeHTML(combo.id)}">編集に読み込む</button><button class="btn small" type="button" data-copy="${escapeHTML(combo.id)}">コピー</button><button class="btn small ghost" type="button" data-remove="${escapeHTML(combo.id)}">削除</button></div></article>`
  }).join(''):'<div class="empty">保存したコンボはまだありません</div>';
  $('savedList').querySelectorAll('[data-note]').forEach(area=>area.addEventListener('input',()=>{const id=area.dataset.note;const combo=activeData.combos.find(item=>String(item.id)===String(id));if(!combo)return;combo.note=area.value;persist()}));
- $('savedList').querySelectorAll('[data-load]').forEach(button=>button.addEventListener('click',()=>{const combo=activeData.combos.find(item=>String(item.id)===button.dataset.load);if(!combo)return;route=Array.isArray(combo.steps)?expandTechniqueSteps(combo.steps):[];editingComboId=combo.id;$('comboName').value=combo.name||'';$('position').value=combo.position||'中央';$('meter').value=combo.meter||'ノーゲージ';$('comboUsage').value=combo.usage||'連続技';renderRoute();showPage('builder');showToast('保存コンボを読み込みました')}));
+ $('savedList').querySelectorAll('[data-load]').forEach(button=>button.addEventListener('click',()=>{const combo=activeData.combos.find(item=>String(item.id)===button.dataset.load);if(!combo)return;route=Array.isArray(combo.steps)?expandTechniqueSteps(combo.steps):[];editingComboId=combo.id;$('comboName').value=combo.name||'';$('position').value=combo.position||'中央';$('meter').value=combo.meter||'ノーゲージ';$('comboUsage').value=combo.usage||'連続技';renderStarterOptions(combo.starter||'通常');renderRoute();showPage('builder');showToast('保存コンボを読み込みました')}));
  $('savedList').querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',()=>{const combo=activeData.combos.find(item=>String(item.id)===button.dataset.copy);if(combo)copyText(Array.isArray(combo.steps)?recipeText(combo.steps):recipeCommand(combo.text||''))}));
  $('savedList').querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.remove;const combo=activeData.combos.find(item=>String(item.id)===id);if(!combo)return;if(!confirm(`「${combo.name}」を削除しますか？`))return;activeData.combos=activeData.combos.filter(item=>String(item.id)!==id);if(String(editingComboId)===String(id))editingComboId=null;if(persist())renderSaved()}));
 }
