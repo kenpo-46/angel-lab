@@ -4060,7 +4060,7 @@ const REINA_INITIAL_MOVES=[
 {id:'reina-tentai-chutenkeri',name:'転体宙転蹴り',cmd:'ダッシュ中 6+LK',cat:'特殊技'},
 {id:'reina-sankai-otoshi',name:'三界落とし',cmd:'66+LK',cat:'特殊技'},
 {id:'reina-eisaimon',name:'影裁門',cmd:'1+HP',cat:'特殊技'},
-{id:'reina-shikai-otoshi',name:'四海落とし',cmd:'立ち途中 4 または N または 6+HK',cat:'特殊技'},
+{id:'reina-shikai-otoshi',name:'四海落とし',cmd:'立ち途中 4 or N or 6+HK',cat:'特殊技'},
 {id:'reina-shikai-otoshi-follow',name:'四海落とし（派生）',cmd:'四海落とし中 HK',cat:'特殊技'},
 {id:'reina-rokuten-otoshi',name:'六天落とし',cmd:'6+HK',cat:'特殊技'},
 {id:'reina-goshouha',name:'剛掌破',cmd:'LP+HP',cat:'特殊技'},
@@ -4068,38 +4068,38 @@ const REINA_INITIAL_MOVES=[
 {id:'reina-unpuutobi-manji',name:'雲風飛び卍',cmd:'運足・滅中 HK',cat:'特殊技'},
 {id:'reina-command-1',name:'コマンドコンボ①',cmd:'LP → LP → HP',cat:'コマンドコンボ'},
 {id:'reina-command-2',name:'コマンドコンボ②',cmd:'LP → HP → HP',cat:'コマンドコンボ'},
-{id:'reina-command-3',name:'コマンドコンボ③',cmd:'3+LP → LP → HP',cat:'コマンドコンボ'},
+{id:'reina-command-3',name:'コマンドコンボ③',cmd:'3+LP → LP',cat:'コマンドコンボ'},
 {id:'reina-command-4',name:'コマンドコンボ④',cmd:'3+LP → HP',cat:'コマンドコンボ'},
 {id:'reina-command-5',name:'コマンドコンボ⑤',cmd:'3+LP → LP → HP → HP',cat:'コマンドコンボ'},
 {id:'reina-command-6',name:'コマンドコンボ⑥',cmd:'LP → HP → LK → HK',cat:'コマンドコンボ'},
-{id:'reina-fujin-step',name:'風神ステップ',cmd:'6 N 2 3+LK or HK',cat:'必殺技'},
-{id:'reina-raijin-ken',name:'雷神拳',cmd:'風神ステップ中 LP',cat:'必殺技派生'},
-{id:'reina-bushinkyaku',name:'武神脚',cmd:'風神ステップ中 LK',cat:'必殺技派生'},
-{id:'reina-fujinken',name:'風神拳',cmd:'風神ステップ中 HP',cat:'必殺技派生'},
-{id:'reina-raigou-jutten-otoshi',name:'雷剛十天落とし',cmd:'雷神拳中 LK',cat:'必殺技派生'},
-{id:'reina-raigou-tenrin',name:'雷剛転輪',cmd:'雷神拳中 HK',cat:'必殺技派生'},
-{id:'reina-narakubarai-1',name:'奈落払い（1）',cmd:'風神ステップ中 HK',cat:'必殺技派生'},
-{id:'reina-narakumuzan',name:'奈落無惨',cmd:'奈落払い（1）中 HP',cat:'必殺技派生'},
-{id:'reina-narakubarai',name:'奈落払い',cmd:'奈落払い（1）中 HK',cat:'必殺技派生'},
-{id:'reina-saisoku-bushinkyaku',name:'最速武神脚',cmd:'6 N 2 3+LK（入力直後に2+LK同時押し）',cat:'必殺技'},
-{id:'reina-saisoku-fujinken',name:'最速風神拳',cmd:'6 N 2 3+HP（入力直後に2+HP同時押し）',cat:'必殺技'},
-{id:'reina-kongouheki',name:'金剛壁',cmd:'1+LP or HP',cat:'必殺技'},
-{id:'reina-koumasai',name:'降魔砕',cmd:'金剛壁中 LP',cat:'必殺技派生'},
-{id:'reina-shitenraigou',name:'至天雷轟',cmd:'金剛壁中 LK',cat:'必殺技派生'},
-{id:'reina-sentai',name:'旋体',cmd:'金剛壁中 6+LK ／ 1+LK or HK',cat:'必殺技派生'},
-{id:'reina-urizenkukenyaku-1',name:'裏旋空刃脚（1）',cmd:'金剛壁中 7 or 8 or 9+LK',cat:'必殺技派生'},
-{id:'reina-urizenkukenyaku',name:'裏旋空刃脚',cmd:'裏旋空刃脚（1）中 HK',cat:'必殺技派生'},
-{id:'reina-hatsuraigoushouha',name:'發雷剛掌破',cmd:'金剛壁中 HP',cat:'必殺技派生'},
-{id:'reina-kongougekimetsujin-1',name:'金剛撃滅陣（1）',cmd:'金剛壁中 HK',cat:'必殺技派生'},
-{id:'reina-kongougekimetsujin',name:'金剛撃滅陣',cmd:'金剛撃滅陣（1）中 HP',cat:'必殺技派生'},
+{id:'reina-fujin-step',name:'風神ステップ',cmd:'6 N 2 3 または 236+LK or HK',cat:'必殺技'},
+{id:'reina-raijin-ken',name:'雷神拳',cmd:'風神ステップ中 LP',cat:'風神ステップ派生'},
+{id:'reina-bushinkyaku',name:'武神脚',cmd:'風神ステップ中 LK',cat:'風神ステップ派生'},
+{id:'reina-fujinken',name:'風神拳',cmd:'風神ステップ中 HP',cat:'風神ステップ派生'},
+{id:'reina-raigou-jutten-otoshi',name:'雷剛十天落とし',cmd:'雷神拳中 LK',cat:'雷神拳派生'},
+{id:'reina-raigou-tenrin',name:'雷剛転輪',cmd:'雷神拳中 HK',cat:'雷神拳派生'},
+{id:'reina-narakubarai-1',name:'奈落払い（1）',cmd:'風神ステップ中 HK',cat:'風神ステップ派生'},
+{id:'reina-narakumuzan',name:'奈落無惨',cmd:'奈落払い（1）中 HP',cat:'奈落払い（1）派生'},
+{id:'reina-narakubarai',name:'奈落払い',cmd:'奈落払い（1）中 HK',cat:'奈落払い（1）派生'},
+{id:'reina-saisoku-bushinkyaku',name:'最速武神脚',cmd:'6 N 2 3+LK（入力直後に3+LK同時押し）',cat:'必殺技'},
+{id:'reina-saisoku-fujinken',name:'最速風神拳',cmd:'6 N 2 3+HP（入力直後に3+HP同時押し）',cat:'必殺技'},
+{id:'reina-kongouheki',name:'金剛壁',cmd:'214+LP or HP',cat:'必殺技'},
+{id:'reina-koumasai',name:'降魔砕',cmd:'金剛壁中 LP',cat:'金剛壁派生'},
+{id:'reina-shitenraigou',name:'至天雷轟',cmd:'金剛壁中 LK',cat:'金剛壁派生'},
+{id:'reina-sentai',name:'旋体',cmd:'214+LK or HK',cat:'必殺技'},
+{id:'reina-urizenkukenyaku-1',name:'裏旋空刃脚（1）',cmd:'金剛壁中 7 or 8 or 9+LK',cat:'金剛壁派生'},
+{id:'reina-urizenkukenyaku',name:'裏旋空刃脚',cmd:'裏旋空刃脚（1）中 HK',cat:'裏旋空刃脚（1）派生'},
+{id:'reina-hatsuraigoushouha',name:'發雷剛掌破',cmd:'金剛壁中 HP',cat:'金剛壁派生'},
+{id:'reina-kongougekimetsujin-1',name:'金剛撃滅陣（1）',cmd:'金剛壁中 HK',cat:'金剛壁派生'},
+{id:'reina-kongougekimetsujin',name:'金剛撃滅陣',cmd:'金剛撃滅陣（1）中 HP',cat:'金剛撃滅陣（1）派生'},
 
-{id:'reina-fuurinkasan-1',name:'風林華惨（1）',cmd:'旋体中 LP',cat:'必殺技派生'},
-{id:'reina-fuurinkasan',name:'風林華惨',cmd:'風林華惨（1）中 HP',cat:'必殺技派生'},
-{id:'reina-soufuu',name:'葬風',cmd:'旋体中 LK',cat:'必殺技派生'},
-{id:'reina-rashoumon',name:'羅生門',cmd:'旋体中 HP',cat:'必殺技派生'},
-{id:'reina-yasha-barai',name:'夜叉払い',cmd:'旋体中 HK',cat:'必殺技派生'},
-{id:'reina-tettetsu-odori-1',name:'踏鉄蹴躍（1）',cmd:'22+LK or HK',cat:'必殺技'},
-{id:'reina-tettetsu-odori',name:'踏鉄蹴躍',cmd:'強・REV版踏鉄蹴踊（1）中 HP',cat:'必殺技派生'},
+{id:'reina-fuurinkasan-1',name:'風林華惨（1）',cmd:'旋体中 LP',cat:'旋体派生'},
+{id:'reina-fuurinkasan',name:'風林華惨',cmd:'風林華惨（1）中 HP',cat:'風林華惨（1）派生'},
+{id:'reina-soufuu',name:'葬風',cmd:'旋体中 LK',cat:'旋体派生'},
+{id:'reina-rashoumon',name:'羅生門',cmd:'旋体中 HP',cat:'旋体派生'},
+{id:'reina-yasha-barai',name:'夜叉払い',cmd:'旋体中 HK',cat:'旋体派生'},
+{id:'reina-tettetsu-odori-1',name:'踏鉄蹂躙（1）',cmd:'22+LK or HK',cat:'必殺技'},
+{id:'reina-tettetsu-odori',name:'踏鉄蹂躙',cmd:'踏鉄蹂躙（1）中 HP',cat:'踏鉄蹂躙（1）派生'},
 {id:'reina-rev-raido-kubikeri',name:'雷動弓蹴り',cmd:'S.P.G.中 HP+HK（同時押し）',cat:'REVブロウ'},
 {id:'reina-rev-kueira-senkaku',name:'空影雷尖脚',cmd:'S.P.G.中・空中 HP+HK（同時押し）',cat:'REVブロウ'},
 {id:'reina-super-reigi-gou',name:'霊祇・剛鐵壊',cmd:'236236+LP',cat:'超必殺技'},
@@ -4125,14 +4125,19 @@ if(!data.profiles[PROFILE_NINE])data.profiles[PROFILE_NINE]=freshNineData();else
 if(!data.profiles[PROFILE_BAIKEN])data.profiles[PROFILE_BAIKEN]=freshBaikenData();else if(!Array.isArray(data.profiles[PROFILE_BAIKEN].moves)||data.profiles[PROFILE_BAIKEN].moves.length===0){data.profiles[PROFILE_BAIKEN].moves=BAIKEN_INITIAL_MOVES.map(m=>({...m}));if(!Array.isArray(data.profiles[PROFILE_BAIKEN].combos))data.profiles[PROFILE_BAIKEN].combos=[];}
 if(!data.profiles[PROFILE_MINA])data.profiles[PROFILE_MINA]=freshMinaData();else if(!Array.isArray(data.profiles[PROFILE_MINA].moves)||data.profiles[PROFILE_MINA].moves.length===0){data.profiles[PROFILE_MINA].moves=MINA_INITIAL_MOVES.map(m=>({...m}));if(!Array.isArray(data.profiles[PROFILE_MINA].combos))data.profiles[PROFILE_MINA].combos=[];}
 if(!data.profiles[PROFILE_REINA])data.profiles[PROFILE_REINA]=freshReinaData();else if(!Array.isArray(data.profiles[PROFILE_REINA].moves)||data.profiles[PROFILE_REINA].moves.length===0){data.profiles[PROFILE_REINA].moves=REINA_INITIAL_MOVES.map(m=>({...m}));if(!Array.isArray(data.profiles[PROFILE_REINA].combos))data.profiles[PROFILE_REINA].combos=[];}
-// Phase 60: rebuild Reina's non-command-list entries from the supplied official Arcade Style sheet.
-(function migrateReinaArcadeCommandsPhase60(){
+// Phase 61: update Reina move definitions by stable ID; preserve user-added moves and all combos/memos.
+(function migrateReinaArcadeCommandsPhase61(){
  const profile=data.profiles[PROFILE_REINA];
  if(!profile||!Array.isArray(profile.moves))return;
- const keepCats=new Set(['特殊技','コマンドコンボ']);
- const preserved=profile.moves.filter(m=>m&&keepCats.has(m.cat));
- const official=REINA_INITIAL_MOVES.filter(m=>!keepCats.has(m.cat)).map(m=>({...m}));
- profile.moves=[...preserved,...official];
+ const officialById=new Map(REINA_INITIAL_MOVES.map(m=>[m.id,m]));
+ const seen=new Set();
+ const merged=profile.moves.map(old=>{
+  if(!old||!officialById.has(old.id))return old;
+  seen.add(old.id);
+  return {...old,...officialById.get(old.id)};
+ });
+ REINA_INITIAL_MOVES.forEach(move=>{if(!seen.has(move.id))merged.push({...move});});
+ profile.moves=merged;
  if(!Array.isArray(profile.combos))profile.combos=[];
 })();
 if(!data.profiles['cotw-mr-karate'])data.profiles['cotw-mr-karate']=freshMrKarateData();else if(!Array.isArray(data.profiles['cotw-mr-karate'].moves)||data.profiles['cotw-mr-karate'].moves.length===0){data.profiles['cotw-mr-karate'].moves=MR_KARATE_INITIAL_MOVES.map(m=>({...m}));if(!Array.isArray(data.profiles['cotw-mr-karate'].combos))data.profiles['cotw-mr-karate'].combos=[];}
