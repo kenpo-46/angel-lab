@@ -4086,6 +4086,8 @@ const REINA_INITIAL_MOVES=[
 {id:'reina-kongouheki',name:'金剛壁',cmd:'214+LP or HP',cat:'必殺技'},
 {id:'reina-koumasai',name:'降魔砕',cmd:'金剛壁中 LP',cat:'金剛壁派生'},
 {id:'reina-shitenraigou',name:'至天雷轟',cmd:'金剛壁中 LK',cat:'金剛壁派生'},
+{id:'reina-fujin-step-kongou-follow',name:'風神ステップ',cmd:'金剛壁中 3',cat:'金剛壁派生'},
+{id:'reina-sentai-kongou-follow',name:'旋体',cmd:'金剛壁中 6+LK',cat:'金剛壁派生'},
 {id:'reina-sentai',name:'旋体',cmd:'214+LK or HK',cat:'必殺技'},
 {id:'reina-urizenkukenyaku-1',name:'裏旋空刃脚（1）',cmd:'金剛壁中 7 or 8 or 9+LK',cat:'金剛壁派生'},
 {id:'reina-urizenkukenyaku',name:'裏旋空刃脚',cmd:'裏旋空刃脚（1）中 HK',cat:'裏旋空刃脚（1）派生'},
@@ -4100,12 +4102,12 @@ const REINA_INITIAL_MOVES=[
 {id:'reina-yasha-barai',name:'夜叉払い',cmd:'旋体中 HK',cat:'旋体派生'},
 {id:'reina-tettetsu-odori-1',name:'踏鉄蹂躙（1）',cmd:'22+LK or HK',cat:'必殺技'},
 {id:'reina-tettetsu-odori',name:'踏鉄蹂躙',cmd:'踏鉄蹂躙（1）中 HP',cat:'踏鉄蹂躙（1）派生'},
-{id:'reina-rev-raido-kubikeri',name:'雷動弓蹴り',cmd:'S.P.G.中 HP+HK（同時押し）',cat:'REVブロウ'},
+{id:'reina-rev-raido-kubikeri',name:'雷動卍蹴り',cmd:'S.P.G.中 HP+HK（同時押し）',cat:'REVブロウ'},
 {id:'reina-rev-kueira-senkaku',name:'空影雷尖脚',cmd:'S.P.G.中・空中 HP+HK（同時押し）',cat:'REVブロウ'},
-{id:'reina-super-reigi-gou',name:'霊祇・剛鐵壊',cmd:'236236+LP',cat:'超必殺技'},
-{id:'reina-super-reigi-bushin-fuuraikyaku',name:'霊祇・武神風雷脚',cmd:'236236+LK',cat:'超必殺技'},
-{id:'reina-potential-reigi-hadou',name:'霊祇・覇道鐵壊',cmd:'236236+HP',cat:'潜在超必殺技'},
-{id:'reina-potential-reigi-bushin-fuuraiken',name:'霊祇・武神風雷拳',cmd:'236236+HK',cat:'潜在超必殺技'},
+{id:'reina-super-reigi-gou',name:'鏖祇・剛殲壊',cmd:'236236+LP',cat:'超必殺技'},
+{id:'reina-super-reigi-bushin-fuuraikyaku',name:'鏖祇・武神風雷脚',cmd:'236236+LK',cat:'超必殺技'},
+{id:'reina-potential-reigi-hadou',name:'鏖祇・覇道殲壊',cmd:'236236+HP',cat:'潜在超必殺技'},
+{id:'reina-potential-reigi-bushin-fuuraiken',name:'鏖祇・武神風雷拳',cmd:'236236+HK',cat:'潜在超必殺技'},
 {id:'reina-hidden-messhin-tenchihouka',name:'滅神・天智法壊',cmd:'S.P.G.中 236236+REV（同時押し）',cat:'ヒドゥンギア'}
 ];
 function freshReinaData(){return {moves:REINA_INITIAL_MOVES.map(m=>({...m})),combos:[]}}
@@ -4343,6 +4345,18 @@ ensureCharacterProfiles();
    const exists=profile.moves.some(m=>m&&m.name===name&&m.cmd===cmd);
    if(!exists)profile.moves.push({id:character.id+'-ca-'+slug,name,cmd,cat:'特殊技',note});
   }
+ }
+})();
+// Phase 62: Reina has no Combination Attacks; remove generic CotW entries and add two Kongouheki routes.
+(function migrateReinaPhase62(){
+ const profile=data.profiles[PROFILE_REINA];
+ if(!profile||!Array.isArray(profile.moves))return;
+ const caNames=new Set(['コンビネーションアタック','コンビネーションアタック（中段）','コンビネーションアタック（下段）','コンビネーションアタック（REV）']);
+ profile.moves=profile.moves.filter(m=>m&& !caNames.has(m.name) && !String(m.id||'').startsWith('cotw-reina-ca-'));
+ const additions=REINA_INITIAL_MOVES.filter(m=>m.id==='reina-fujin-step-kongou-follow'||m.id==='reina-sentai-kongou-follow');
+ for(const move of additions){
+  const i=profile.moves.findIndex(m=>m&&m.id===move.id);
+  if(i>=0)profile.moves[i]={...profile.moves[i],...move};else profile.moves.push({...move});
  }
 })();
 // Krauser command audit migration: only replace untouched Phase 27 defaults.
