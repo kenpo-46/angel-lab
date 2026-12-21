@@ -43,7 +43,7 @@
  <div class="card" id="savedFilters"><div class="section-head" style="margin-top:0"><h3 style="font-size:13px;margin:0">コンボを絞り込む</h3><button class="btn small ghost" id="clearSavedFilters" type="button">条件をクリア</button></div>
   <label class="label" for="savedSearch">コンボ名</label><input class="field" id="savedSearch" type="search" placeholder="コンボ名で検索" autocomplete="off" style="margin:6px 0 12px">
   <div class="two"><div style="margin-bottom:10px"><label class="label" for="savedUsage">用途</label><select class="field" id="savedUsage" style="margin-top:6px"><option value="">すべて</option><option>連続技</option><option>セットアップ</option><option>コンボパーツ</option></select></div><div style="margin-bottom:10px"><label class="label" for="savedStarter">始動</label><select class="field" id="savedStarter" style="margin-top:6px"><option value="">すべて</option></select></div>
-  <div><label class="label" for="savedPosition">位置</label><select class="field" id="savedPosition" style="margin-top:6px"><option value="">すべて</option><option>中央</option><option>画面端</option></select></div><div><label class="label" for="savedMeter">ゲージ</label><select class="field" id="savedMeter" style="margin-top:6px"><option value="">すべて</option><option>ノーゲージ</option><option>1ゲージ</option><option>2ゲージ</option><option>MAX発動</option><option>CLIMAX</option></select></div></div>
+  <div><label class="label" for="savedPosition">位置</label><select class="field" id="savedPosition" style="margin-top:6px"><option value="">すべて</option><option>中央</option><option>画面端</option></select></div><div><label class="label" for="savedMeter">ゲージ</label><select class="field" id="savedMeter" style="margin-top:6px"><option value="">すべて</option></select></div></div>
   <div class="muted" id="savedFilterStatus" style="margin-top:10px">すべての保存コンボを表示</div></div>
  <div class="card"><div class="section-head" style="margin-top:0"><h3 style="font-size:13px;margin:0">データのバックアップ</h3><span class="badge">大切なデータを保護</span></div><p class="muted" style="line-height:1.6">保存コンボ・メモ・追加した技をJSONファイルに書き出せます。Safariからホーム画面アプリへ移す場合や、機種変更前にバックアップしてください。</p><div class="row"><button class="btn primary grow" id="exportBackup" type="button">バックアップを書き出す</button><button class="btn grow" id="importBackup" type="button">バックアップを読み込む</button></div>
  <div id="backupExportOptions" class="card" hidden style="margin-top:12px;background:var(--panel2)">
@@ -4816,8 +4816,16 @@ function populateSavedStarterFilter(){
  select.innerHTML='<option value="">すべて</option>'+values.map(value=>`<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join('');
  select.value=values.includes(current)?current:'';
 }
+function populateSavedMeterFilter(){
+ const select=$('savedMeter');
+ const current=select.value;
+ const values=[...$('meter').options].map(option=>option.value).filter(Boolean);
+ select.innerHTML='<option value="">すべて</option>'+values.map(value=>`<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join('');
+ select.value=values.includes(current)?current:'';
+}
 function renderSaved(){
  populateSavedStarterFilter();
+ populateSavedMeterFilter();
  const all=activeData.combos;
  const search=$('savedSearch').value.trim().toLocaleLowerCase();
  const usage=$('savedUsage').value, starter=$('savedStarter').value, position=$('savedPosition').value, meter=$('savedMeter').value;
