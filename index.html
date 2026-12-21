@@ -4036,14 +4036,10 @@ function freshMinaData(){return {moves:MINA_INITIAL_MOVES.map(m=>({...m})),combo
 // Phase 58: Reina (Fatal Fury: City of the Wolves) initial move list.
 // Commands are transcribed from the current CotW command chart and converted to keypad notation.
 const REINA_INITIAL_MOVES=[
-{id:'reina-normal-near-5lp',name:'近距離立ち弱P',cmd:'近距離 5LP',cat:'通常技'},
-{id:'reina-normal-far-5lp',name:'遠距離立ち弱P',cmd:'遠距離 5LP',cat:'通常技'},
-{id:'reina-normal-near-5lk',name:'近距離立ち弱K',cmd:'近距離 5LK',cat:'通常技'},
-{id:'reina-normal-far-5lk',name:'遠距離立ち弱K',cmd:'遠距離 5LK',cat:'通常技'},
-{id:'reina-normal-near-5hp',name:'近距離立ち強P',cmd:'近距離 5HP',cat:'通常技'},
-{id:'reina-normal-far-5hp',name:'遠距離立ち強P',cmd:'遠距離 5HP',cat:'通常技'},
-{id:'reina-normal-near-5hk',name:'近距離立ち強K',cmd:'近距離 5HK',cat:'通常技'},
-{id:'reina-normal-far-5hk',name:'遠距離立ち強K',cmd:'遠距離 5HK',cat:'通常技'},
+{id:'reina-normal-near-5lp',name:'立ち弱P',cmd:'5LP',cat:'通常技'},
+{id:'reina-normal-near-5lk',name:'立ち弱K',cmd:'5LK',cat:'通常技'},
+{id:'reina-normal-near-5hp',name:'立ち強P',cmd:'5HP',cat:'通常技'},
+{id:'reina-normal-near-5hk',name:'立ち強K',cmd:'5HK',cat:'通常技'},
 {id:'reina-normal-2lp',name:'しゃがみ弱P',cmd:'2LP',cat:'通常技'},
 {id:'reina-normal-2lk',name:'しゃがみ弱K',cmd:'2LK',cat:'通常技'},
 {id:'reina-normal-2hp',name:'しゃがみ強P',cmd:'2HP',cat:'通常技'},
@@ -4102,6 +4098,10 @@ const REINA_INITIAL_MOVES=[
 {id:'reina-yasha-barai',name:'夜叉払い',cmd:'旋体中 HK',cat:'旋体派生'},
 {id:'reina-tettetsu-odori-1',name:'踏鉄蹂躙（1）',cmd:'22+LK or HK',cat:'必殺技'},
 {id:'reina-tettetsu-odori',name:'踏鉄蹂躙',cmd:'踏鉄蹂躙（1）中 HP',cat:'踏鉄蹂躙（1）派生'},
+{id:'reina-rev-fujin-step',name:'風神ステップ（REV）',cmd:'236+LK+HK',cat:'REVアーツ'},
+{id:'reina-rev-kongouheki',name:'金剛壁（REV）',cmd:'214+LP+HP',cat:'REVアーツ'},
+{id:'reina-rev-sentai',name:'旋体（REV）',cmd:'214+LK+HK',cat:'REVアーツ'},
+{id:'reina-rev-tettetsu-odori-1',name:'踏鉄蹂躙（1）（REV）',cmd:'22+LK+HK',cat:'REVアーツ'},
 {id:'reina-rev-raido-kubikeri',name:'雷動卍蹴り',cmd:'S.P.G.中 HP+HK（同時押し）',cat:'REVブロウ'},
 {id:'reina-rev-kueira-senkaku',name:'空影雷尖脚',cmd:'S.P.G.中・空中 HP+HK（同時押し）',cat:'REVブロウ'},
 {id:'reina-super-reigi-gou',name:'鏖祇・剛殲壊',cmd:'236236+LP',cat:'超必殺技'},
@@ -4358,6 +4358,33 @@ ensureCharacterProfiles();
   const i=profile.moves.findIndex(m=>m&&m.id===move.id);
   if(i>=0)profile.moves[i]={...profile.moves[i],...move};else profile.moves.push({...move});
  }
+})();
+// Phase 64: Reina standing normals have no close/far split; add the four confirmed REV Arts.
+(function migrateReinaNormalsAndRevArtsPhase64(){
+ const profile=data.profiles[PROFILE_REINA];
+ if(!profile||!Array.isArray(profile.moves))return;
+ const obsoleteIds=new Set([
+  'reina-normal-far-5lp','reina-normal-far-5lk',
+  'reina-normal-far-5hp','reina-normal-far-5hk'
+ ]);
+ profile.moves=profile.moves.filter(m=>m&&!obsoleteIds.has(m.id));
+ const officialIds=new Set([
+  'reina-normal-near-5lp','reina-normal-near-5lk','reina-normal-near-5hp','reina-normal-near-5hk',
+  'reina-rev-fujin-step','reina-rev-kongouheki','reina-rev-sentai','reina-rev-tettetsu-odori-1'
+ ]);
+ const officialById=new Map(REINA_INITIAL_MOVES.filter(m=>officialIds.has(m.id)).map(m=>[m.id,m]));
+ const seen=new Set();
+ profile.moves=profile.moves.map(old=>{
+  if(!old||!officialById.has(old.id))return old;
+  seen.add(old.id);
+  return {...old,...officialById.get(old.id)};
+ });
+ for(const id of officialIds){
+  if(seen.has(id))continue;
+  const move=officialById.get(id);
+  if(move)profile.moves.push({...move});
+ }
+ if(!Array.isArray(profile.combos))profile.combos=[];
 })();
 // Krauser command audit migration: only replace untouched Phase 27 defaults.
 // User-edited move commands, all combo recipes/notes, and backup schema are preserved.
