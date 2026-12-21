@@ -40,6 +40,11 @@
  <div class="section-head"><h2>技を選択</h2><span class="muted">＋で追加</span></div><input class="field" id="builderSearch" type="search" placeholder="技名・コマンドで検索" autocomplete="off" aria-label="コンボ作成用の技検索"><div class="chips" id="builderFilters" aria-label="コンボ作成用の技カテゴリ"></div><div class="notice">ここに並ぶ技・システムは、コンボルートを自由に記録するための選択肢です。追加時の接続可否やコンボ成立判定は行いません。通常版とEX版、弱版と強版、MAX発動とクイックMAX発動は別々に選べます。</div><div class="card" id="builderMoves"></div>
 </section>
 <section class="page" id="saved"><div class="section-head"><h2>保存したコンボ</h2><span class="count" id="savedCount">0件</span></div>
+ <div class="card" id="savedFilters"><div class="section-head" style="margin-top:0"><h3 style="font-size:13px;margin:0">コンボを絞り込む</h3><button class="btn small ghost" id="clearSavedFilters" type="button">条件をクリア</button></div>
+  <label class="label" for="savedSearch">コンボ名</label><input class="field" id="savedSearch" type="search" placeholder="コンボ名で検索" autocomplete="off" style="margin:6px 0 12px">
+  <div class="two"><div style="margin-bottom:10px"><label class="label" for="savedUsage">用途</label><select class="field" id="savedUsage" style="margin-top:6px"><option value="">すべて</option><option>連続技</option><option>セットアップ</option><option>コンボパーツ</option></select></div><div style="margin-bottom:10px"><label class="label" for="savedStarter">始動</label><select class="field" id="savedStarter" style="margin-top:6px"><option value="">すべて</option></select></div>
+  <div><label class="label" for="savedPosition">位置</label><select class="field" id="savedPosition" style="margin-top:6px"><option value="">すべて</option><option>中央</option><option>画面端</option></select></div><div><label class="label" for="savedMeter">ゲージ</label><select class="field" id="savedMeter" style="margin-top:6px"><option value="">すべて</option><option>ノーゲージ</option><option>1ゲージ</option><option>2ゲージ</option><option>MAX発動</option><option>CLIMAX</option></select></div></div>
+  <div class="muted" id="savedFilterStatus" style="margin-top:10px">すべての保存コンボを表示</div></div>
  <div class="card"><div class="section-head" style="margin-top:0"><h3 style="font-size:13px;margin:0">データのバックアップ</h3><span class="badge">大切なデータを保護</span></div><p class="muted" style="line-height:1.6">保存コンボ・メモ・追加した技をJSONファイルに書き出せます。Safariからホーム画面アプリへ移す場合や、機種変更前にバックアップしてください。</p><div class="row"><button class="btn primary grow" id="exportBackup" type="button">バックアップを書き出す</button><button class="btn grow" id="importBackup" type="button">バックアップを読み込む</button></div>
  <div id="backupExportOptions" class="card" hidden style="margin-top:12px;background:var(--panel2)">
   <strong style="font-size:13px">書き出し方法を選択</strong>
@@ -4804,17 +4809,35 @@ function importBackupFile(file){
  reader.readAsText(file);
 }
 $('exportBackup').addEventListener('click',openBackupExportOptions);$('backupScope').addEventListener('change',updateBackupExportOptions);$('backupGame').addEventListener('change',populateBackupCharacters);$('confirmExportBackup').addEventListener('click',exportBackup);$('cancelExportBackup').addEventListener('click',()=>$('backupExportOptions').hidden=true);$('importBackup').addEventListener('click',()=>$('backupFile').click());$('backupFile').addEventListener('change',event=>{importBackupFile(event.target.files&&event.target.files[0]);event.target.value=''});
+function populateSavedStarterFilter(){
+ const select=$('savedStarter');
+ const current=select.value;
+ const values=[...new Set([...starterOptionsForGame(profileGame(activeProfileId)),...activeData.combos.map(combo=>String(combo.starter||'通常'))])];
+ select.innerHTML='<option value="">すべて</option>'+values.map(value=>`<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join('');
+ select.value=values.includes(current)?current:'';
+}
 function renderSaved(){
- $('savedCount').textContent=`${activeData.combos.length}件`;
- $('savedList').innerHTML=activeData.combos.length?activeData.combos.map(combo=>{
+ populateSavedStarterFilter();
+ const all=activeData.combos;
+ const search=$('savedSearch').value.trim().toLocaleLowerCase();
+ const usage=$('savedUsage').value, starter=$('savedStarter').value, position=$('savedPosition').value, meter=$('savedMeter').value;
+ const matches=all.filter(combo=>{
+  const name=String(combo.name||'').toLocaleLowerCase();
+  return (!search||name.includes(search))&&(!usage||String(combo.usage||'連続技')===usage)&&(!starter||String(combo.starter||'通常')===starter)&&(!position||String(combo.position||'中央')===position)&&(!meter||String(combo.meter||'未設定')===meter);
+ });
+ $('savedCount').textContent=`${matches.length}件 / ${all.length}件`;
+ $('savedFilterStatus').textContent=(search||usage||starter||position||meter)?`${matches.length}件が条件に一致`:'すべての保存コンボを表示';
+ $('savedList').innerHTML=matches.length?matches.map(combo=>{
   const text=Array.isArray(combo.steps)?recipeText(combo.steps):recipeCommand(combo.text||'');
   return `<article class="saved"><strong>${escapeHTML(combo.name)}</strong><div class="muted">${escapeHTML(combo.usage||'連続技')} · 始動：${escapeHTML(combo.starter||'通常')} · ${escapeHTML(combo.position||'中央')} · ${escapeHTML(combo.meter||'未設定')} · ${escapeHTML(combo.created||'')}</div><code>${escapeHTML(text)}</code><label class="saved-note-label" for="note-${escapeHTML(combo.id)}">概要・備考（メモ）</label><textarea class="field saved-note" id="note-${escapeHTML(combo.id)}" data-note="${escapeHTML(combo.id)}" rows="3" placeholder="始動の狙い、使用場面、注意点などを自由にメモ">${escapeHTML(combo.note||'')}</textarea><small class="saved-note-status" data-note-status="${escapeHTML(combo.id)}">このコンボ専用のメモ · 入力すると自動保存</small><div class="saved-actions" style="margin-top:9px"><button class="btn small" type="button" data-load="${escapeHTML(combo.id)}">編集に読み込む</button><button class="btn small" type="button" data-copy="${escapeHTML(combo.id)}">コピー</button><button class="btn small ghost" type="button" data-remove="${escapeHTML(combo.id)}">削除</button></div></article>`
- }).join(''):'<div class="empty">保存したコンボはまだありません</div>';
+ }).join(''):(all.length?'<div class="empty">条件に一致するコンボはありません</div>':'<div class="empty">保存したコンボはまだありません</div>');
  $('savedList').querySelectorAll('[data-note]').forEach(area=>area.addEventListener('input',()=>{const id=area.dataset.note;const combo=activeData.combos.find(item=>String(item.id)===String(id));if(!combo)return;combo.note=area.value;persist()}));
  $('savedList').querySelectorAll('[data-load]').forEach(button=>button.addEventListener('click',()=>{const combo=activeData.combos.find(item=>String(item.id)===button.dataset.load);if(!combo)return;route=Array.isArray(combo.steps)?expandTechniqueSteps(combo.steps):[];editingComboId=combo.id;$('comboName').value=combo.name||'';$('position').value=combo.position||'中央';$('meter').value=combo.meter||'ノーゲージ';$('comboUsage').value=combo.usage||'連続技';renderStarterOptions(combo.starter||'通常');renderRoute();showPage('builder');showToast('保存コンボを読み込みました')}));
  $('savedList').querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',()=>{const combo=activeData.combos.find(item=>String(item.id)===button.dataset.copy);if(!combo)return;if(Array.isArray(combo.steps)&&combo.steps.length)storeComboClipboard(combo);copyText(Array.isArray(combo.steps)?recipeText(combo.steps):recipeCommand(combo.text||''),'コンボをコピーしました。作成ページで貼り付けできます')}));
  $('savedList').querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',()=>{const id=button.dataset.remove;const combo=activeData.combos.find(item=>String(item.id)===id);if(!combo)return;if(!confirm(`「${combo.name}」を削除しますか？`))return;activeData.combos=activeData.combos.filter(item=>String(item.id)!==id);if(String(editingComboId)===String(id))editingComboId=null;if(persist())renderSaved()}));
 }
+['savedSearch','savedUsage','savedStarter','savedPosition','savedMeter'].forEach(id=>$(id).addEventListener(id==='savedSearch'?'input':'change',renderSaved));
+$('clearSavedFilters').addEventListener('click',()=>{['savedSearch','savedUsage','savedStarter','savedPosition','savedMeter'].forEach(id=>$(id).value='');renderSaved()});
 renderProfile();persist();
 const restoredPage=['commands','builder','saved'].includes(data.activePageId)?data.activePageId:'commands';
 if(restoredPage!=='commands')showPage(restoredPage);
