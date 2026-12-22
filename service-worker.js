@@ -1,4 +1,4 @@
-const CACHE_NAME = 'angel-lab-pwa-phase66a-game-meter-filter-20261221';
+const CACHE_NAME = 'angel-lab-pwa-phase67-setup-page-20261222';
 const APP_SHELL = ['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
